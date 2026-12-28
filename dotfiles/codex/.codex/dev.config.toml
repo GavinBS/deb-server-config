@@ -1,0 +1,14 @@
+# Load shared preferences with codex -p dev. Keep accounts, trust settings, and local integrations in the main config.
+model = "gpt-6-astra"
+model_reasoning_effort = "xhigh"
+
+# Use automatic review for approval requests while keeping the workspace sandbox in place.
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+sandbox_mode = "workspace-write"
+service_tier = "default"
+
+[tui]
+theme = "catppuccin-latte"
+status_line = ["model-with-reasoning", "git-branch", "context-used", "weekly-limit", "used-tokens", "total-input-tokens", "total-output-tokens", "current-dir"]
+status_line_use_colors = true

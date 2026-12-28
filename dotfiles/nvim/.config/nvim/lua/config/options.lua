@@ -1,0 +1,1 @@
+-- Add options here. This file loads before lazy.nvim.

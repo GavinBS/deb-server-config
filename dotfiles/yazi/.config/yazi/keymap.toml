@@ -1,0 +1,103 @@
+# Filter files live. Enter a sole matching directory automatically, or press Enter to open the current match.
+[[mgr.prepend_keymap]]
+on   = "F"
+run  = "plugin smart-filter"
+desc = "Smart filter"
+
+# Numeric prefixes and relative movement
+# Type a line count, then j to move down or k to move up. Use 3j to move down three lines or 12k to move up twelve.
+[[mgr.prepend_keymap]]
+on   = "1"
+run  = "plugin relative-motions 1"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "2"
+run  = "plugin relative-motions 2"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "3"
+run  = "plugin relative-motions 3"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "4"
+run  = "plugin relative-motions 4"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "5"
+run  = "plugin relative-motions 5"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "6"
+run  = "plugin relative-motions 6"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "7"
+run  = "plugin relative-motions 7"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "8"
+run  = "plugin relative-motions 8"
+desc = "Relative motion"
+
+[[mgr.prepend_keymap]]
+on   = "9"
+run  = "plugin relative-motions 9"
+desc = "Relative motion"
+
+# Pane layout
+# Maximize the preview pane or restore its previous size.
+[[mgr.prepend_keymap]]
+on   = "T"
+run  = "plugin toggle-pane max-preview"
+desc = "Maximize or restore preview"
+
+# Toggle the parent directory pane.
+[[mgr.prepend_keymap]]
+on   = "<A-h>"
+run  = "plugin toggle-pane min-parent"
+desc = "Toggle parent pane"
+
+# Toggle the preview pane.
+[[mgr.prepend_keymap]]
+on   = "<A-l>"
+run  = "plugin toggle-pane min-preview"
+desc = "Toggle preview pane"
+
+# Restore the configured pane ratios.
+[[mgr.prepend_keymap]]
+on   = "<A-0>"
+run  = "plugin toggle-pane reset"
+desc = "Reset pane layout"
+
+# File operations
+# Change permissions on the selected files.
+[[mgr.prepend_keymap]]
+on   = ["c", "m"]
+run  = "plugin chmod"
+desc = "Change file permissions"
+
+# Calculate the size of the selected items, or of the current directory if nothing is selected.
+[[mgr.prepend_keymap]]
+on   = ["c", "s"]
+run  = "plugin what-size"
+desc = "Calculate size"
+
+# Git
+# Show Git working tree changes in Yazi.
+[[mgr.prepend_keymap]]
+on   = ["g", "s"]
+run  = "plugin vcs-files"
+desc = "Show Git file changes"
+
+# Open lazygit.
+[[mgr.prepend_keymap]]
+on   = ["g", "i"]
+run  = "plugin lazygit"
+desc = "Run LazyGit"
