@@ -255,6 +255,8 @@ for pkg in rex kiri; do
 done
 contains "$apt/sources.list.d/rex.sources" 'URIs: https://pkgs.superlogical.com/rex/apt'
 contains "$apt/sources.list.d/kiri.sources" 'URIs: https://download.runkiri.com'
+contains "$log" 'curl -fsSL --proto =https https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg -o'
+contains "$log" 'curl -fsSL --proto =https https://download.runkiri.com/kiri-archive-key.asc -o'
 
 : >"$log"
 mv "$bin/brew" "$bin/installer"

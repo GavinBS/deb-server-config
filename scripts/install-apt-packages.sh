@@ -71,7 +71,7 @@ rex_uri=https://pkgs.superlogical.com/rex/apt
 kiri_uri=https://download.runkiri.com
 rex_key=/usr/share/keyrings/rex-archive-keyring.gpg
 kiri_key=/etc/apt/keyrings/kiri-archive-key.asc
-curl -fsSL --proto '=https' https://pkgs.superlogical.com/rex/rex-archive-keyring.gpg -o "$work/rex.gpg"
+curl -fsSL --proto '=https' https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg -o "$work/rex.gpg"
 curl -fsSL --proto '=https' "$kiri_uri/kiri-archive-key.asc" -o "$work/kiri.asc"
 for key in rex.gpg kiri.asc; do
   gpg --homedir "$work" --batch --show-keys "$work/$key"
