@@ -6,6 +6,7 @@
 brew "fish"
 brew "neovim"
 brew "tree-sitter-cli" # Build Neovim parsers with GCC from build-essential
+brew "node" # Provides Node.js, npm, and npx (used by Mason LSPs such as yamlls, jsonls, and bashls)
 brew "yazi"
 brew "sevenzip" # Provides 7z or 7zz
 brew "bbrew" # Terminal interface for Homebrew package management

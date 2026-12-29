@@ -2,7 +2,7 @@
 source "$(dirname -- "$0")/assertions.sh"
 source "$repo/scripts/lib/platform.sh"
 ok check_manifest_disjoint "$repo/aptfile" "$repo/brewfile"
-[[ ${#apt_packages[@]} == 21 && ${#brew_declared_names[@]} == 18 ]] || fail 'Unexpected manifest package counts'
+[[ ${#apt_packages[@]} == 21 && ${#brew_declared_names[@]} == 19 ]] || fail 'Unexpected manifest package counts'
 printf '  test.pkg # Example\nlibc6-dev' > apt
 printf "brew 'fish'\ncask \"codex\" # Example\n" > brew
 ok check_manifest_disjoint apt brew
