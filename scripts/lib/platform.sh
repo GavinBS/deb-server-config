@@ -160,8 +160,8 @@ read_aptfile() {
 
 # Read directly declared brew and cask names to check for overlap with aptfile.
 read_brewfile_names() {
-  local manifest=$1 line name other
-  local declaration="^[[:space:]]*(brew|cask)[[:space:]]+([\"'])([a-z0-9][a-z0-9@._+/-]*)([\"'])[[:space:]]*$"
+  local manifest=$1 line name other trusted
+  local declaration="^[[:space:]]*(brew|cask)[[:space:]]+([\"'])([a-z0-9][a-z0-9@._+/-]*)([\"'])([[:space:]]*,[[:space:]]*trusted:[[:space:]]*true)?[[:space:]]*$"
   brew_declared_names=()
   [[ -f $manifest && ! -L $manifest && -r $manifest ]] || {
     printf 'Expected a readable regular brewfile: %s\n' "$manifest" >&2
@@ -175,8 +175,13 @@ read_brewfile_names() {
       return 1
     fi
     name=${BASH_REMATCH[3]}
+    trusted=${BASH_REMATCH[5]:-}
     if [[ ! $name =~ ^([a-z0-9][a-z0-9_.-]*/[a-z0-9][a-z0-9_.-]*/)?[a-z0-9][a-z0-9@._+-]*$ ]]; then
       printf 'Invalid package name or path in brewfile: %s\n' "$name" >&2
+      return 1
+    fi
+    if [[ -n $trusted && $name != */*/* ]]; then
+      printf 'Only fully-qualified tap packages may use trusted: true in brewfile: %s\n' "$name" >&2
       return 1
     fi
     name=${name##*/}

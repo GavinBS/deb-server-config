@@ -26,3 +26,6 @@ brew "fastfetch"
 # AI command-line tools
 brew "opencode"
 cask "codex" # Official Homebrew Linux cask with native x86_64 and ARM64 support
+
+# Public third-party taps (trusted per formula)
+brew "gavinbs/tap/reality-checker", trusted: true # Check TLS target compatibility using RealiTLScanner CSV results
