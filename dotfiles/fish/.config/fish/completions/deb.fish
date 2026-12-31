@@ -1,5 +1,5 @@
 # Complete arguments for the current subcommand.
-function __linux_candidates
+function __deb_candidates
     set -l words (commandline -opc)
     switch (count $words)
         case 1
@@ -23,10 +23,10 @@ function __linux_candidates
 end
 
 # Use Fish file completion only for the public key path.
-function __linux_key_path
+function __deb_key_path
     set -l words (commandline -opc)
     test (count $words) -eq 4
     and test "$words[2]" = bootstrap-user
     and test "$words[4]" = --authorized-keys
 end
-complete -c linux -n 'not __linux_key_path' -f -a '(__linux_candidates)'
+complete -c deb -n 'not __deb_key_path' -f -a '(__deb_candidates)'

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Stow packages and the three Fish entry links used to verify the old repository root.
 packages=(fish git nvim yazi opencode codex)
-linux_anchor=.config/fish/functions/linux.fish
-anchors=(.config/fish/config.fish "$linux_anchor" .config/fish/functions/y.fish)
+deb_anchor=.config/fish/functions/deb.fish
+anchors=(.config/fish/config.fish "$deb_anchor" .config/fish/functions/y.fish)
 
 is_fish_anchor() {
   local anchor
@@ -19,7 +19,7 @@ select_stow_package() {
   case $package in
     codex) required_configs=(.codex/dev.config.toml) ;;
     yazi) required_configs=(.config/yazi/{init.lua,keymap.toml,package.toml,theme.toml,yazi.toml}) ;;
-    fish) required_configs=("${anchors[@]}" .config/fish/completions/linux.fish) ;;
+    fish) required_configs=("${anchors[@]}" .config/fish/completions/deb.fish) ;;
     git) required_configs=(.gitconfig) ;;
     nvim) required_configs=(.config/nvim/{.neoconf.json,init.lua,stylua.toml}
             .config/nvim/lua/config/{autocmds,keymaps,lazy,options}.lua .config/nvim/lua/plugins/example.lua) ;;

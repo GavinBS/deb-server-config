@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
     repo, home, tools = base / "test repo", base / "test home", base / "bin"
     config = repo / "dotfiles/fish/.config/fish"
     shutil.copytree(root / "dotfiles/fish/.config/fish", config)
-    shutil.copy(root / "linux", repo)
+    shutil.copy(root / "deb", repo)
     local = home / ".config/fish"
     local.mkdir(parents=True)
     tools.mkdir()
@@ -60,12 +60,12 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         end
         test "$local_loaded" = yes
     """)
-    entry = 'source "$HOME/.config/fish/functions/linux.fish"; '
-    assert "bootstrap-user" in execute("-c", entry + "linux help")
-    (repo / "linux").write_text('printf "<%s>" "$@"\n')
-    assert execute("-c", entry + 'linux switch "a b"') == "<switch><a b>"
+    entry = 'source "$HOME/.config/fish/functions/deb.fish"; '
+    assert "bootstrap-user" in execute("-c", entry + "deb help")
+    (repo / "deb").write_text('printf "<%s>" "$@"\n')
+    assert execute("-c", entry + 'deb switch "a b"') == "<switch><a b>"
     def completions(cmd):
-        text = execute("-c", 'source "$CONFIG/completions/linux.fish"; complete -C "linux ' + cmd + '"')
+        text = execute("-c", 'source "$CONFIG/completions/deb.fish"; complete -C "deb ' + cmd + '"')
         return {line.split("\t")[0] for line in text.splitlines()}
 
     (base / "login.pub").touch()

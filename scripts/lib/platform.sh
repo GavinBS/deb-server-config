@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
 # Shared helpers for host and user checks, manifest parsing, and locking.
 
-linux_os_name() {
-  printf '%s\n' "${LINUX_CONFIG_OS_OVERRIDE:-$(uname -s)}"
+host_os_name() {
+  printf '%s\n' "${DEB_CONFIG_OS_OVERRIDE:-$(uname -s)}"
 }
 
-linux_arch_name() {
-  printf '%s\n' "${LINUX_CONFIG_ARCH_OVERRIDE:-$(uname -m)}"
+host_arch_name() {
+  printf '%s\n' "${DEB_CONFIG_ARCH_OVERRIDE:-$(uname -m)}"
 }
 
-require_linux_host() {
-  [[ $(linux_os_name) == Linux ]] || {
+require_supported_host() {
+  [[ $(host_os_name) == Linux ]] || {
     printf 'Debian Linux is required.\n' >&2
     return 1
   }
-  case "$(linux_arch_name)" in
+  case "$(host_arch_name)" in
     x86_64|aarch64|arm64) ;;
     *)
-      printf 'Unsupported Linux architecture: %s (expected x86_64 or aarch64).\n' "$(linux_arch_name)" >&2
+      printf 'Unsupported Linux architecture: %s (expected x86_64 or aarch64).\n' "$(host_arch_name)" >&2
       return 1
       ;;
   esac
 }
 
-# Validate and read OS release fields. Tests can supply LINUX_CONFIG_OS_RELEASE_FILE.
+# Validate and read OS release fields. Tests can supply DEB_CONFIG_OS_RELEASE_FILE.
 load_debian_release() {
-  local os_release=${LINUX_CONFIG_OS_RELEASE_FILE:-/etc/os-release}
+  local os_release=${DEB_CONFIG_OS_RELEASE_FILE:-/etc/os-release}
   local line key value
   distro_id=''
   distro_version_id=''
@@ -77,7 +77,7 @@ detect_deb_arch() {
     arch=$(dpkg --print-architecture 2>/dev/null || true)
   fi
   if [[ -z $arch ]]; then
-    case "$(linux_arch_name)" in
+    case "$(host_arch_name)" in
       x86_64) arch=amd64 ;;
       aarch64|arm64) arch=arm64 ;;
     esac
@@ -94,7 +94,7 @@ detect_deb_arch() {
 # Require a regular user with a valid home directory that they own.
 require_non_root_user() {
   local uid user_name
-  uid=${LINUX_CONFIG_EUID_OVERRIDE:-$(id -u)}
+  uid=${DEB_CONFIG_EUID_OVERRIDE:-$(id -u)}
   [[ $uid =~ ^[0-9]+$ && $uid -ne 0 ]] || {
     printf 'Run as a regular user. On a new host, create the account with the standalone scripts/bootstrap-user.sh.\n' >&2
     return 1
@@ -103,11 +103,11 @@ require_non_root_user() {
     printf 'HOME must be an absolute path to an existing directory.\n' >&2
     return 1
   }
-  if [[ -z ${LINUX_CONFIG_EUID_OVERRIDE:-} && ! -O $HOME ]]; then
+  if [[ -z ${DEB_CONFIG_EUID_OVERRIDE:-} && ! -O $HOME ]]; then
     printf 'HOME must be owned by the current user: %s\n' "$HOME" >&2
     return 1
   fi
-  user_name=${LINUX_CONFIG_USER_OVERRIDE:-$(id -un)}
+  user_name=${DEB_CONFIG_USER_OVERRIDE:-$(id -un)}
   current_user_name=$user_name
   return 0
 }
@@ -120,8 +120,8 @@ announce_target_user() {
   linux_message info 'Target user %s (HOME: %s)' "$current_user_name" "$target_home"
   case "$current_user_name" in
     ubuntu|debian|admin|ec2-user|azureuser|opc|centos|rocky|almalinux)
-      if [[ ! -L "$target_home/.config/fish/functions/linux.fish" ]]; then
-        linux_message warning 'This is the first deployment for cloud default account "%s". To deploy under a dedicated account, follow the new host steps in ./linux help.' "$current_user_name"
+      if [[ ! -L "$target_home/.config/fish/functions/deb.fish" ]]; then
+        linux_message warning 'This is the first deployment for cloud default account "%s". To deploy under a dedicated account, follow the new host steps in ./deb help.' "$current_user_name"
       fi
       ;;
   esac

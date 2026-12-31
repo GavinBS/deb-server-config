@@ -1,43 +1,43 @@
 #!/bin/bash
 source "$(dirname -- "$0")/assertions.sh"
-linux=$repo/linux
-ok "$linux" help
-ok env LINUX_CONFIG_OS_OVERRIDE=Darwin "$linux" help
+deb=$repo/deb
+ok "$deb" help
+ok env DEB_CONFIG_OS_OVERRIDE=Darwin "$deb" help
 contains "$out" 'New host setup (Debian, amd64 or arm64)'
 absent "$out" Ubuntu
 contains "$out" rex-install
-contains "$out" 'linux apt [--install-only]'
-contains "$out" 'linux brew list|update|upgrade|install'
+contains "$out" './deb apt [--install-only]'
+contains "$out" './deb brew list|update|upgrade|install'
 contains "$out" 'scripts/bootstrap-user.sh <user>'
 contains "$out" 'In a second terminal'
 contains "$out" 'ssh -o PreferredAuthentications=publickey <user>@<host>'
 contains "$out" 'Run sudo -k -v as the new user'
-contains "$out" 'As the new user, clone this repository, enter it, and run ./linux switch.'
-contains "$out" './linux stow [--simulate]'
+contains "$out" 'As the new user, clone this repository, enter it, and run ./deb switch.'
+contains "$out" './deb stow [--simulate]'
 contains "$out" 'sudo kiri host-access "$USER"'
 contains "$out" '~/.config/git/config'
-reject "$linux" invalid
-reject env LINUX_CONFIG_OS_OVERRIDE=Darwin "$linux" switch
+reject "$deb" invalid
+reject env DEB_CONFIG_OS_OVERRIDE=Darwin "$deb" switch
 contains "$out" 'Debian Linux is required.'
-reject env LINUX_CONFIG_OS_OVERRIDE=Darwin "$repo/scripts/sync-yazi-plugins.sh"
+reject env DEB_CONFIG_OS_OVERRIDE=Darwin "$repo/scripts/sync-yazi-plugins.sh"
 contains "$out" 'Debian Linux is required.'
 printf 'ID=ubuntu\nVERSION_ID="24.04"\nVERSION_CODENAME=noble\n' >ubuntu
 printf 'ID=centos\nVERSION_CODENAME=x\n' >centos
 for distro in ubuntu centos; do
   for sub in switch apt brew install stow rex-install; do
-    reject env LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$linux" "$sub"
+    reject env DEB_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$deb" "$sub"
     contains "$out" "Debian is required. Detected: $distro"
   done
-  reject env LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$repo/scripts/sync-yazi-plugins.sh"
+  reject env DEB_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$repo/scripts/sync-yazi-plugins.sh"
   contains "$out" "Debian is required. Detected: $distro"
 done
 [[ ! -s $log ]] || fail 'Unsupported hosts reached deployment'
 for sub in switch apt brew install stow rex-install; do
-  reject env LINUX_CONFIG_EUID_OVERRIDE=0 "$linux" "$sub"
+  reject env DEB_CONFIG_EUID_OVERRIDE=0 "$deb" "$sub"
   contains "$out" 'Run as a regular user'
-  reject "$linux" "$sub" --oops
+  reject "$deb" "$sub" --oops
 done
-reject env BUSY=1 "$linux" switch
+reject env BUSY=1 "$deb" switch
 contains "$out" 'Could not acquire the user lock'
 printf 'ID=debian\nVERSION_ID="12"\nVERSION_CODENAME=bookworm\n' >bookworm
 
@@ -54,10 +54,10 @@ case $1 in
       if [[ $* == *" rex"* ]]; then touch "$TMPDIR/installed"; fi
     fi ;;
   install|mktemp|mv|rm)
-    [[ ${!#} == "$LINUX_CONFIG_APT_ROOT/"* ]] || exit 89
+    [[ ${!#} == "$DEB_CONFIG_APT_ROOT/"* ]] || exit 89
     if [[ -n ${FAIL_PUBLISH:-} && ( $1 == mv || $1 == rm ) ]]; then exit 91; fi
     if [[ $1 == mv ]]; then
-      [[ $4 == "$LINUX_CONFIG_APT_ROOT/"* ]] || exit 89
+      [[ $4 == "$DEB_CONFIG_APT_ROOT/"* ]] || exit 89
       exec /bin/mv -f "$4" "$5"
     fi
     exec "$@" ;;
@@ -94,7 +94,7 @@ stub curl <<'STUB'
 #!/bin/bash
 echo "curl $*" >>"$log"
 if [[ $* == *raw.githubusercontent.com/Homebrew/install/HEAD/install.sh* ]]; then
-  echo 'cp "$bin/installer" "$LINUX_CONFIG_BREW_BIN"'
+  echo 'cp "$bin/installer" "$DEB_CONFIG_BREW_BIN"'
 else
   [[ ${!#} == "$TMPDIR/"* ]] || exit 1
   echo 'key' >"${!#}"
@@ -196,49 +196,49 @@ if [[ ${CHANGE:-} == before ]]; then echo '# before' >>"$repo/brewfile"; fi
 STUB
 
 : >"$log"
-reject env DEB_ARCH=i386 "$linux" apt
+reject env DEB_ARCH=i386 "$deb" apt
 contains "$out" 'Unsupported Debian architecture i386. Use amd64 or arm64.'
 for pkg in docker-ce docker.io podman-docker; do
-  reject env CONFLICT=$pkg "$linux" apt
+  reject env CONFLICT=$pkg "$deb" apt
   contains "$out" "$pkg"
 done
 touch Rexfile
 for sub in apt rex-install; do
   for field in 'MAINTAINER=Debian Perl Group' 'MAINTAINER=Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>' \
                'SECTION=perl' 'SECTION=universe/perl' 'ORIGINAL_MAINTAINER=Debian Tools' 'MAINTAINER=LibPerl'; do
-    reject env CONFLICT=rex "$field" "$linux" "$sub"
+    reject env CONFLICT=rex "$field" "$deb" "$sub"
     contains "$out" 'Perl rex'
   done
-  reject env CONFLICT=rex SECTION=perl MAINTAINER='Ubuntu Developers' "$linux" "$sub"
+  reject env CONFLICT=rex SECTION=perl MAINTAINER='Ubuntu Developers' "$deb" "$sub"
   contains "$out" 'Perl rex'
 done
 absent "$log" 'rex version'
 absent "$log" 'rex server'
-reject env AUDIT=broken "$linux" apt
+reject env AUDIT=broken "$deb" apt
 contains "$out" broken
 absent "$log" sudo
-reject env FAIL_PUBLISH=1 "$linux" apt
+reject env FAIL_PUBLISH=1 "$deb" apt
 contains "$log" 'sudo rm -f --'
-if compgen -G "$TMPDIR/linux-apt.*" >/dev/null; then fail 'Private APT directory was left behind'; fi
+if compgen -G "$TMPDIR/deb-apt.*" >/dev/null; then fail 'Private APT directory was left behind'; fi
 for bad in BAD=rex BAD=kiri AMBIGUOUS=rex CANDIDATE=1.0 'CANDIDATE=(none)'; do
-  reject env "$bad" "$linux" apt
+  reject env "$bad" "$deb" apt
   contains "$out" 'candidate'
 done
 absent "$log" 'upgrade'
 absent "$log" 'install --no-remove'
 : >"$log"
-mkdir -p "$LINUX_CONFIG_APT_ROOT/var/run"
-touch "$LINUX_CONFIG_APT_ROOT/var/run/reboot-required"
+mkdir -p "$DEB_CONFIG_APT_ROOT/var/run"
+touch "$DEB_CONFIG_APT_ROOT/var/run/reboot-required"
 printf 'Test input\n' >"$TMPDIR/non-null-stdin"
-env CHECK_STDIN=1 LINUX_CONFIG_USER_OVERRIDE=debian BARE=1 NOISY_SYSTEMCTL=1 INACTIVE=is-active \
-  "$linux" switch <"$TMPDIR/non-null-stdin" >"$out" 2>&1 || fail 'Full switch run failed'
+env CHECK_STDIN=1 DEB_CONFIG_USER_OVERRIDE=debian BARE=1 NOISY_SYSTEMCTL=1 INACTIVE=is-active \
+  "$deb" switch <"$TMPDIR/non-null-stdin" >"$out" 2>&1 || fail 'Full switch run failed'
 contains "$log" 'systemctl --user is-enabled rex.socket'
 contains "$log" 'systemctl --user is-active rex.socket'
 absent "$out" 'systemctl-stdout-'
 absent "$out" 'systemctl-stderr-'
 contains "$out" 'first deployment for cloud default account "debian"'
 contains "$out" 'plugin  abc123'
-contains "$out" './linux rex-install'
+contains "$out" './deb rex-install'
 contains "$out" 'Reboot manually'
 absent "$log" 'rex server'
 absent "$log" 'systemctl --user start'
@@ -255,7 +255,7 @@ for stage in 'cache madison kiri' 'upgrade --no-remove' 'brew update --verbose' 
   [[ $first -gt $last ]] || fail "Stage out of order: $stage"
   last=$first
 done
-apt=$LINUX_CONFIG_APT_ROOT/etc/apt
+apt=$DEB_CONFIG_APT_ROOT/etc/apt
 pin=$apt/preferences.d/rex.pref
 contains "$pin" 'Pin: origin "pkgs.superlogical.com"'
 contains "$pin" 'Pin-Priority: 991'
@@ -266,7 +266,7 @@ for pkg in rex kiri; do
   src="$apt/sources.list.d/$pkg.sources"
   contains "$src" 'Architectures: amd64'
   key=$(sed -n 's/^Signed-By: //p' "$src")
-  [[ $(mode "$LINUX_CONFIG_APT_ROOT$key") == 644 ]] || fail 'Incorrect keyring permissions'
+  [[ $(mode "$DEB_CONFIG_APT_ROOT$key") == 644 ]] || fail 'Incorrect keyring permissions'
 done
 contains "$apt/sources.list.d/rex.sources" 'URIs: https://pkgs.superlogical.com/rex/apt'
 contains "$apt/sources.list.d/kiri.sources" 'URIs: https://download.runkiri.com'
@@ -276,7 +276,7 @@ contains "$log" 'curl -fsSL --proto =https https://download.runkiri.com/kiri-arc
 : >"$log"
 mv "$bin/brew" "$bin/installer"
 rm "$TMPDIR/base"
-ok env BARE=1 LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/bookworm" "$linux" install
+ok env BARE=1 DEB_CONFIG_OS_RELEASE_FILE="$sandbox/bookworm" "$deb" install
 contains "$log" '--no-upgrade ca-certificates curl gnupg'
 contains "$log" 'curl -fsSL --proto =https https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh'
 contains "$log" 'brew bundle install'
@@ -284,10 +284,10 @@ absent "$log" ' upgrade'
 absent "$log" 'brew update'
 absent "$log" 'cleanup'
 absent "$log" 'stow fish'
-for cmd in list update upgrade install; do ok "$linux" brew "$cmd"; done
+for cmd in list update upgrade install; do ok "$deb" brew "$cmd"; done
 for fault in CHANGE=before FAIL_YA=1 CHANGE=after FAIL_CHECK=1; do
   : >"$log"
-  reject env "$fault" "$linux" switch
+  reject env "$fault" "$deb" switch
   case $fault in
     CHANGE=*) contains "$out" 'The brewfile changed' ;;
     FAIL_YA=*) contains "$out" 'Original plugin error' ;;
@@ -308,17 +308,17 @@ ln -s "$repo/brewfile" "$HOME/.config/yazi/package.toml"
 reject "$repo/scripts/sync-yazi-plugins.sh"
 contains "$out" 'managed Yazi'
 : >"$log"
-reject env OWNER=foo "$linux" rex-install
-reject env VERSION_TEXT='(R)?ex Perl' "$linux" rex-install
-reject env INACTIVE=show-environment "$linux" rex-install
+reject env OWNER=foo "$deb" rex-install
+reject env VERSION_TEXT='(R)?ex Perl' "$deb" rex-install
+reject env INACTIVE=show-environment "$deb" rex-install
 contains "$out" 'rex server start'
 absent "$log" 'rex server install'
-ok "$linux" rex-install --user
+ok "$deb" rex-install --user
 contains "$log" 'rex server install --user'
 contains "$out" 'enabled'
 contains "$out" 'active'
 contains "$out" 'rex hosts add'
-ok "$linux" rex-install
+ok "$deb" rex-install
 contains "$out" linger
-reject env INACTIVE=is-active "$linux" rex-install
+reject env INACTIVE=is-active "$deb" rex-install
 printf 'Passed CLI, APT, Rex, install-only, and full switch tests\n'

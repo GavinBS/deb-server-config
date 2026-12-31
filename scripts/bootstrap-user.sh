@@ -1,10 +1,15 @@
 #!/bin/bash
-# Standalone setup. Verify public keys before creating the account, then publish as the new user.
+# Run standalone or via deb bootstrap-user.
+# Verify public keys before creating the account, then publish as the new user.
 set -euo pipefail
 export LC_ALL=C
 die() { printf '%s\n' "$*" >&2; exit 1; }
-usage() { printf 'Usage: bootstrap-user.sh <username> [--authorized-keys <path>]\n' >&2; exit 2; }
-[[ ${LINUX_CONFIG_EUID_OVERRIDE:-$EUID} == 0 ]] || die 'Run as root or with sudo.'
+usage() {
+  printf '%s\n' 'Usage: deb bootstrap-user <user> [--authorized-keys <file>]' \
+    '       bootstrap-user.sh <user> [--authorized-keys <file>]' >&2
+  exit 2
+}
+[[ ${DEB_CONFIG_EUID_OVERRIDE:-$EUID} == 0 ]] || die 'Run as root or with sudo.'
 [[ $# == 1 || ( $# == 3 && $2 == --authorized-keys && -n $3 ) ]] || usage
 target_user=$1
 [[ $target_user =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die 'Invalid username.'
@@ -120,9 +125,9 @@ printf '%s\n' "${keys[@]}" | runuser -u "$target_user" -- /bin/sh -ec '
 
 printf 'Keep this SSH session open. In a second terminal, verify public-key login as %s and run sudo -k -v before closing this session.\n' "$target_user"
 printf 'If sshd uses PasswordAuthentication yes, setting a password may allow SSH password login. Check the SSH policy first.\n'
-if [[ -t 0 && -t 1 && -z ${LINUX_CONFIG_EUID_OVERRIDE:-} ]]; then
+if [[ -t 0 && -t 1 && -z ${DEB_CONFIG_EUID_OVERRIDE:-} ]]; then
   passwd "$target_user"
 else
   printf 'The password is still locked. As root, run passwd %s in a terminal.\n' "$target_user"
 fi
-printf 'After verification, clone the repository as the new user, enter it, and run ./linux switch.\n'
+printf 'After verification, clone the repository as the new user, enter it, and run ./deb switch.\n'

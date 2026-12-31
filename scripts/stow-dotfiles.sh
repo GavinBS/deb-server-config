@@ -7,15 +7,15 @@ for argument in "$@"; do
   case "$argument" in
     --simulate) [[ $simulate == false ]] || exit 2; simulate=true ;;
     --internal-relocate-only) [[ $relocate_only == false ]] || exit 2; relocate_only=true ;;
-    *) printf 'Usage: /bin/bash scripts/stow-dotfiles.sh [--simulate]\nInternal switch stage: --internal-relocate-only [--simulate]\n' >&2; exit 2 ;;
+    *) printf 'Usage: ./deb stow [--simulate]\nInternal switch stage: --internal-relocate-only [--simulate]\n' >&2; exit 2 ;;
   esac
 done
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/scripts/lib/platform.sh"
-require_linux_host
+require_supported_host
 load_debian_release
 require_non_root_user
-if [[ $simulate == false && ${LINUX_CONFIG_LOCK_HELD:-} != 1 ]]; then
+if [[ $simulate == false && ${DEB_CONFIG_LOCK_HELD:-} != 1 ]]; then
   acquire_user_lock stow
 fi
 target_dir=$(cd -- "$HOME" && pwd -P)
@@ -198,7 +198,7 @@ for package in "${packages[@]}"; do
   stow_filters+=("^(?!(?:$allowed_paths)\z)[\s\S]*")
 done
 if [[ $conflicts -ne 0 ]]; then
-  printf 'Plan rejected. No files moved and no links deployed. Inspect and resolve the conflicts above, then run ./linux stow --simulate again.\n' >&2
+  printf 'Plan rejected. No files moved and no links deployed. Inspect and resolve the conflicts above, then run ./deb stow --simulate again.\n' >&2
   exit 1
 fi
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 source "$(dirname -- "$0")/assertions.sh"
-export LINUX_CONFIG_EUID_OVERRIDE=0
+export DEB_CONFIG_EUID_OVERRIDE=0
 export accounts="$sandbox/account homes"
 mkdir -p "$accounts/root/.ssh" "$accounts/cloud/.ssh" "$accounts/old"
 export passwd_db="$sandbox/passwd"
@@ -73,7 +73,7 @@ reject "$script" old
 contains "$out" 'User already exists'
 reject "$script" good --unknown
 reject "$script" good --authorized-keys a --authorized-keys b
-reject env LINUX_CONFIG_EUID_OVERRIDE=99 "$script" good
+reject env DEB_CONFIG_EUID_OVERRIDE=99 "$script" good
 reject env SUDO_USER=root SUDO_UID=0 "$script" good
 reject env SUDO_USER=cloud SUDO_UID=998 "$script" good
 reject "$script" good
@@ -130,7 +130,7 @@ absent "$log" runuser
 cp keys "$accounts/cloud/.ssh/authorized_keys"
 ok env SUDO_USER=cloud SUDO_UID=1000 "$script" via_sudo
 cp keys "$accounts/root/.ssh/authorized_keys"
-ok "$repo/linux" bootstrap-user via_root
+ok "$repo/deb" bootstrap-user via_root
 ok env SUDO_USER=root "$script" explicit --authorized-keys keys
 for user in via_sudo via_root explicit; do
   dir="$accounts/$user/.ssh"

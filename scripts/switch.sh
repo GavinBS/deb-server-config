@@ -1,14 +1,14 @@
 #!/bin/bash
 # Run cleanup only after package installation, dotfile deployment, and plugin sync succeed.
 set -euo pipefail
-[[ $# == 0 ]] || { printf 'Usage: linux switch\n' >&2; exit 2; }
+[[ $# == 0 ]] || { printf 'Usage: deb switch\n' >&2; exit 2; }
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/scripts/install-brew-packages.sh"
-require_linux_host
+require_supported_host
 load_debian_release
 require_non_root_user
 acquire_user_lock switch
-export LINUX_CONFIG_LOCK_HELD=1
+export DEB_CONFIG_LOCK_HELD=1
 announce_target_user "$repo_dir"
 
 stage='validating package manifests'
@@ -29,7 +29,7 @@ trap finish_switch EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 check_manifest_disjoint "$repo_dir/aptfile" "$brew_manifest"
-bundle_file=$(mktemp "${TMPDIR:-/tmp}/linux-brewfile.XXXXXXXX")
+bundle_file=$(mktemp "${TMPDIR:-/tmp}/deb-brewfile.XXXXXXXX")
 cat "$brew_manifest" > "$bundle_file"
 chmod 400 "$bundle_file"
 check_manifest_disjoint "$repo_dir/aptfile" "$bundle_file"
@@ -58,10 +58,10 @@ if command -v systemctl >/dev/null 2>&1 &&
    systemctl --user is-active rex.socket >/dev/null 2>&1; then
   linux_message success 'rex.socket is enabled and active.'
 else
-  linux_message warning 'rex.socket is disabled, inactive, or its status is unavailable. Run ./linux rex-install if you need Rex.'
+  linux_message warning 'rex.socket is disabled, inactive, or its status is unavailable. Run ./deb rex-install if you need Rex.'
 fi
 linux_message warning 'Review the near-root permissions before granting access with sudo kiri host-access "%s".' "$current_user_name"
 linux_message info 'Set your identity with git config --file ~/.config/git/config. Start nvim to download plugins, sign in to Codex and OpenCode, and use chsh to change your login shell if needed.'
-if [[ -e ${LINUX_CONFIG_APT_ROOT:-}/var/run/reboot-required ]]; then
+if [[ -e ${DEB_CONFIG_APT_ROOT:-}/var/run/reboot-required ]]; then
   linux_message warning 'The system requires a reboot. Reboot manually when convenient.'
 fi

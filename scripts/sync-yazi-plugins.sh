@@ -6,7 +6,7 @@ set -euo pipefail
 workspace_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$workspace_root/scripts/lib/platform.sh"
 source "$workspace_root/scripts/lib/stow-links.sh"
-require_linux_host
+require_supported_host
 load_debian_release
 require_non_root_user
 HOME=$(cd -- "$HOME" && pwd -P)

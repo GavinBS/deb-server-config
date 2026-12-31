@@ -5,7 +5,7 @@ if ! command -v stow >/dev/null; then
   exit 0
 fi
 stow --version | grep -i 'GNU Stow'
-deploy() { "$repo/linux" stow "$@"; }
+deploy() { "$repo/deb" stow "$@"; }
 stub date <<'STUB'
 #!/bin/bash
 echo 20260101-010203
@@ -100,14 +100,15 @@ contains "$out" 'Plan rejected. No files moved and no links deployed.'
 [[ ! -e $gitfile && -L $gitfile ]] || fail 'The old link changed after preflight failed'
 rm "$fishdir/functions"
 mv "$sandbox/functions" "$fishdir/functions"
-anchor="$HOME/$linux_anchor"
+anchor="$HOME/$deb_anchor"
 rm "$anchor"
 reject deploy
-ln -s "$sandbox/another/dotfiles/fish/$linux_anchor" "$anchor"
+contains "$out" "Conflict: relocation requires all three Fish entry links to identify the same old or current repository: $anchor"
+ln -s "$sandbox/another/dotfiles/fish/$deb_anchor" "$anchor"
 reject deploy
 contains "$out" 'multiple old'
 rm "$anchor"
-ln -s "$repo/dotfiles/fish/$linux_anchor" "$anchor"
+ln -s "$repo/dotfiles/fish/$deb_anchor" "$anchor"
 ok relocate_only
 grep '^Relinked: ' "$out" >"$sandbox/repairs"
 [[ $(wc -l <"$sandbox/repairs") -eq 20 ]] || fail 'Relocation did not repair every target'

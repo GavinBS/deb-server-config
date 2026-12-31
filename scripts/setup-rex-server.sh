@@ -1,7 +1,7 @@
 #!/bin/bash
 # APT reuses the ownership check. Run this script directly to register the service.
 set -euo pipefail
-rex_bin=${LINUX_CONFIG_REX_BIN:-/usr/bin/rex}
+rex_bin=${DEB_CONFIG_REX_BIN:-/usr/bin/rex}
 
 # Check versions from / so the other rex cannot load a Rexfile from the calling directory.
 rex_version() (cd / && "$rex_bin" version)
@@ -27,10 +27,10 @@ verify_rex() {
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  [[ $# == 0 || ( $# == 1 && $1 == --user ) ]] || { printf 'Usage: linux rex-install [--user]\n' >&2; exit 2; }
+  [[ $# == 0 || ( $# == 1 && $1 == --user ) ]] || { printf 'Usage: deb rex-install [--user]\n' >&2; exit 2; }
   repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
   source "$repo_dir/scripts/lib/platform.sh"
-  require_linux_host
+  require_supported_host
   load_debian_release
   require_non_root_user
   verify_rex || { printf 'Could not verify that /usr/bin/rex belongs to Superlogical Rex. Check for Perl rex or a package ownership conflict.\n' >&2; exit 1; }

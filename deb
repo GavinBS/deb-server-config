@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Resolve installers relative to this script so linux works from any directory.
+# Resolve installers relative to this script so deb works from any directory.
 set -euo pipefail
 
 command_name=${1-help}
@@ -7,36 +7,36 @@ if [[ $# -gt 0 ]]; then shift; fi
 
 case "$command_name" in
   help|-h|--help)
-    [[ $# -eq 0 ]] || { printf 'Usage: linux help\n' >&2; exit 2; }
+    [[ $# -eq 0 ]] || { printf 'Usage: deb help\n' >&2; exit 2; }
     cat <<'USAGE'
-Usage: ./linux <command> [arguments]
+Usage: ./deb <command> [arguments]
 
-  ./linux bootstrap-user <user> [--authorized-keys <file>]
+  ./deb bootstrap-user <user> [--authorized-keys <file>]
       Run as root or with sudo to create a sudo user and transfer SSH public keys.
-  ./linux switch
+  ./deb switch
       Upgrade and install packages, deploy dotfiles, sync Yazi plugins,
       and remove unlisted Linuxbrew formulae and casks. Zap may delete their data.
-  ./linux install                 Install missing packages from both manifests.
-  ./linux apt [--install-only]     Configure official sources, refresh indexes,
+  ./deb install                   Install missing packages from both manifests.
+  ./deb apt [--install-only]       Configure official sources, refresh indexes,
                                   upgrade, and install. --install-only skips upgrades.
-  ./linux brew                    Set up Linuxbrew, update, upgrade, and install.
-  ./linux brew list|update|upgrade|install
+  ./deb brew                      Set up Linuxbrew, update, upgrade, and install.
+  ./deb brew list|update|upgrade|install
       Use existing Linuxbrew. The install action only adds missing packages.
-  ./linux stow [--simulate]        Deploy dotfiles or preview without writes.
-  ./linux rex-install [--user]     Verify Rex and register its user socket.
-  ./linux help                    Show this guide on any platform.
+  ./deb stow [--simulate]          Deploy dotfiles or preview without writes.
+  ./deb rex-install [--user]       Verify Rex and register its user socket.
+  ./deb help                      Show this guide on any platform.
 
 New host setup (Debian, amd64 or arm64)
   1. As root or with sudo, run a trusted copy of scripts/bootstrap-user.sh <user>.
      Keep the original SSH session open. In a second terminal, verify SSH login
      with ssh -o PreferredAuthentications=publickey <user>@<host>.
      Run sudo -k -v as the new user before closing the original session.
-  2. As the new user, clone this repository, enter it, and run ./linux switch.
+  2. As the new user, clone this repository, enter it, and run ./deb switch.
      Review aptfile and brewfile first. To keep extra Linuxbrew packages, use
-     ./linux install and ./linux stow. Keep the checkout for the dotfile links.
+     ./deb install and ./deb stow. Keep the checkout for the dotfile links.
 
 Manual setup
-  Run ./linux rex-install if you need the Rex service.
+  Run ./deb rex-install if you need the Rex service.
   Run sudo kiri host-access "$USER" only if you need its near-root permissions.
   Set your Git identity in ~/.config/git/config.
   Start Neovim to download plugins, sign in to Codex and OpenCode as needed,
@@ -47,7 +47,7 @@ USAGE
   bootstrap-user) script=bootstrap-user.sh ;;
   switch) script=switch.sh ;;
   install)
-    [[ $# -eq 0 ]] || { printf 'Usage: linux install (no arguments)\n' >&2; exit 2; }
+    [[ $# -eq 0 ]] || { printf 'Usage: deb install (no arguments)\n' >&2; exit 2; }
     script=install.sh
     ;;
   apt) script=install-apt-packages.sh ;;
@@ -55,12 +55,12 @@ USAGE
   stow) script=stow-dotfiles.sh ;;
   rex-install) script=setup-rex-server.sh ;;
   *)
-    printf 'Unknown command: %s. Run ./linux help for usage.\n' "$command_name" >&2
+    printf 'Unknown command: %s. Run ./deb help for usage.\n' "$command_name" >&2
     exit 2
     ;;
 esac
 
-if [[ ${LINUX_CONFIG_OS_OVERRIDE:-$(uname -s)} != Linux ]]; then
+if [[ ${DEB_CONFIG_OS_OVERRIDE:-$(uname -s)} != Linux ]]; then
   printf 'Debian Linux is required.\n' >&2
   exit 1
 fi

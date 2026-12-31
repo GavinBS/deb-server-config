@@ -2,7 +2,7 @@
 # Run offline without inherited deployment settings or dependency installation.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-for file in linux scripts/*.sh scripts/lib/*.sh tests/*.sh; do
+for file in deb scripts/*.sh scripts/lib/*.sh tests/*.sh; do
   /bin/bash -n "$file"
 done
 printf 'Passed Bash syntax checks\n'
@@ -16,7 +16,7 @@ if command -v python3 >/dev/null && command -v fish >/dev/null; then
   if [[ $python_bin == /usr/bin/python3 && -x /Library/Developer/CommandLineTools/usr/bin/python3 ]]; then
     python_bin=/Library/Developer/CommandLineTools/usr/bin/python3
   fi
-  fish_home=$(mktemp -d /tmp/linux-fish.XXXXXXXX)
+  fish_home=$(mktemp -d /tmp/deb-fish.XXXXXXXX)
   trap 'rm -rf -- "$fish_home"' EXIT
   env -i HOME="$fish_home" TMPDIR="$fish_home" PATH="$PATH" "$python_bin" -I -B tests/test-fish.py
 else

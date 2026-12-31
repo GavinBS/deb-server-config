@@ -6,12 +6,12 @@ repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/scripts/lib/platform.sh"
 source "$repo_dir/scripts/lib/output.sh"
 source "$repo_dir/scripts/setup-rex-server.sh"
-require_linux_host
+require_supported_host
 load_debian_release
 require_non_root_user
 read_aptfile "$repo_dir/aptfile"
 deb_arch=$(detect_deb_arch)
-apt_root=${LINUX_CONFIG_APT_ROOT:-}
+apt_root=${DEB_CONFIG_APT_ROOT:-}
 fail() { linux_message error '%s' "$*" >&2; exit 1; }
 
 installed() {
@@ -46,7 +46,7 @@ for pkg in ca-certificates curl gnupg; do
 done
 
 # Download and verify both keys in a private directory, then stage and replace each file as root in its destination directory.
-work=$(mktemp -d "${TMPDIR:-/tmp}/linux-apt.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/deb-apt.XXXXXXXX")
 pending=''
 cleanup() {
   if [[ -n $pending ]]; then sudo rm -f -- "$pending" || true; fi

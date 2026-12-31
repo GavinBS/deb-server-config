@@ -15,8 +15,8 @@ check_brew_snapshot() {
 }
 
 find_brew() {
-  brew_bin=${LINUX_CONFIG_BREW_BIN:-/home/linuxbrew/.linuxbrew/bin/brew}
-  if [[ ! -x $brew_bin && -z ${LINUX_CONFIG_BREW_BIN:-} ]]; then
+  brew_bin=${DEB_CONFIG_BREW_BIN:-/home/linuxbrew/.linuxbrew/bin/brew}
+  if [[ ! -x $brew_bin && -z ${DEB_CONFIG_BREW_BIN:-} ]]; then
     brew_bin=$(command -v brew || true)
   fi
   [[ -f $brew_bin && -x $brew_bin ]]
@@ -51,7 +51,7 @@ install_brew_packages() {
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  require_linux_host
+  require_supported_host
   load_debian_release
   require_non_root_user
   if [[ $# == 0 ]]; then
@@ -62,7 +62,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   fi
   case "$#-$1" in
     1-list|1-update|1-upgrade|1-install) ;;
-    *) printf 'Usage: linux brew [list|update|upgrade|install]\n' >&2; exit 2 ;;
+    *) printf 'Usage: deb brew [list|update|upgrade|install]\n' >&2; exit 2 ;;
   esac
   find_brew || { printf 'Install Linuxbrew first.\n' >&2; exit 1; }
   if [[ $1 == install ]]; then

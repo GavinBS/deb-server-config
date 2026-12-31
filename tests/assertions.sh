@@ -2,22 +2,22 @@
 # Confine writes to a private temporary directory. Copy only project files, leaving repository metadata behind.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-sandbox=$(mktemp -d /tmp/linux-config.XXXXXXXX)
+sandbox=$(mktemp -d /tmp/deb-config.XXXXXXXX)
 sandbox=$(cd -- "$sandbox" && pwd -P)
 trap 'rm -rf -- "$sandbox"' EXIT
 export HOME="$sandbox/test home" TMPDIR="$sandbox/tmp" USER=tester
 export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" XDG_DATA_HOME="$HOME/.local/share"
 export XDG_RUNTIME_DIR="$TMPDIR" XDG_STATE_HOME="$HOME/.local/state"
 export repo="$sandbox/test repo" bin="$sandbox/bin" log="$sandbox/calls"
-export LINUX_CONFIG_OS_OVERRIDE=Linux LINUX_CONFIG_ARCH_OVERRIDE=x86_64
-export LINUX_CONFIG_USER_OVERRIDE=tester LINUX_CONFIG_EUID_OVERRIDE=1001
-export LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/os-release" LINUX_CONFIG_APT_ROOT="$sandbox/system"
-export LINUX_CONFIG_REX_BIN="$bin/rex" LINUX_CONFIG_BREW_BIN="$bin/brew"
-unset SUDO_USER SUDO_UID LINUX_CONFIG_LOCK_HELD CDPATH BASH_ENV
-mkdir -p "$HOME" "$TMPDIR" "$repo" "$bin" "$LINUX_CONFIG_APT_ROOT"
-cp -R "$root/linux" "$root/aptfile" "$root/brewfile" "$root/scripts" "$root/dotfiles" "$repo/"
+export DEB_CONFIG_OS_OVERRIDE=Linux DEB_CONFIG_ARCH_OVERRIDE=x86_64
+export DEB_CONFIG_USER_OVERRIDE=tester DEB_CONFIG_EUID_OVERRIDE=1001
+export DEB_CONFIG_OS_RELEASE_FILE="$sandbox/os-release" DEB_CONFIG_APT_ROOT="$sandbox/system"
+export DEB_CONFIG_REX_BIN="$bin/rex" DEB_CONFIG_BREW_BIN="$bin/brew"
+unset SUDO_USER SUDO_UID DEB_CONFIG_LOCK_HELD CDPATH BASH_ENV
+mkdir -p "$HOME" "$TMPDIR" "$repo" "$bin" "$DEB_CONFIG_APT_ROOT"
+cp -R "$root/deb" "$root/aptfile" "$root/brewfile" "$root/scripts" "$root/dotfiles" "$repo/"
 printf 'ID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n' > "$sandbox/release"
-ln -s release "$LINUX_CONFIG_OS_RELEASE_FILE"
+ln -s release "$DEB_CONFIG_OS_RELEASE_FILE"
 export PATH="$bin:/usr/bin:/bin:$PATH"
 cd -- "$sandbox"
 out="$sandbox/result"
