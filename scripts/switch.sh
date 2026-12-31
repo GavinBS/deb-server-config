@@ -5,7 +5,7 @@ set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/scripts/install-brew-packages.sh"
 require_linux_host
-load_debian_ubuntu_release
+load_debian_release
 require_non_root_user
 acquire_user_lock switch
 export LINUX_CONFIG_LOCK_HELD=1

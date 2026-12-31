@@ -7,7 +7,7 @@ source "$repo_dir/scripts/lib/platform.sh"
 source "$repo_dir/scripts/lib/output.sh"
 source "$repo_dir/scripts/setup-rex-server.sh"
 require_linux_host
-load_debian_ubuntu_release
+load_debian_release
 require_non_root_user
 read_aptfile "$repo_dir/aptfile"
 deb_arch=$(detect_deb_arch)
@@ -29,9 +29,6 @@ for pkg in docker-ce docker.io podman-docker; do
 done
 if installed rex; then
   verify_rex || fail 'The installed rex conflicts with Superlogical Rex. Check whether it is the distribution Perl rex.'
-fi
-if [[ $distro_id == ubuntu ]]; then
-  linux_message warning 'Enable universe in the official Ubuntu sources to make stow available.'
 fi
 
 apt_get() { sudo apt-get -o DPkg::Lock::Timeout=60 "$@"; }

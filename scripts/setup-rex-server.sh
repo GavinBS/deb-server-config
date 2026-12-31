@@ -10,7 +10,7 @@ verify_rex() {
   local metadata owner version
   metadata=$(dpkg-query -W -f='${Status}\t${Section}\t${Maintainer}\t${Original-Maintainer}\t${Version}\n' rex) || return 1
   [[ $metadata == *"ok installed"$'\t'* && -f $rex_bin && -x $rex_bin ]] || return 1
-  # Match the Perl section (including universe/perl) and distro maintainers to distinguish the distro package from Superlogical Rex.
+  # Reject Perl sections and distribution maintainer metadata before checking Superlogical Rex.
   [[ $metadata != *Perl* ]] || return 1
   if grep -Eiq '(^|[^[:alnum:]])perl|debian|ubuntu' <<<"$metadata"; then
     return 1
@@ -31,7 +31,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
   source "$repo_dir/scripts/lib/platform.sh"
   require_linux_host
-  load_debian_ubuntu_release
+  load_debian_release
   require_non_root_user
   verify_rex || { printf 'Could not verify that /usr/bin/rex belongs to Superlogical Rex. Check for Perl rex or a package ownership conflict.\n' >&2; exit 1; }
   if [[ $# == 1 ]]; then

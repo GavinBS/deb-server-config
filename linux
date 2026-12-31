@@ -26,7 +26,7 @@ Usage: ./linux <command> [arguments]
   ./linux rex-install [--user]     Verify Rex and register its user socket.
   ./linux help                    Show this guide on any platform.
 
-New host setup (Ubuntu or Debian LTS, amd64 or arm64)
+New host setup (Debian, amd64 or arm64)
   1. As root or with sudo, run a trusted copy of scripts/bootstrap-user.sh <user>.
      Keep the original SSH session open. In a second terminal, verify SSH login
      with ssh -o PreferredAuthentications=publickey <user>@<host>.
@@ -61,7 +61,7 @@ USAGE
 esac
 
 if [[ ${LINUX_CONFIG_OS_OVERRIDE:-$(uname -s)} != Linux ]]; then
-  printf 'Ubuntu / Debian Linux is required.\n' >&2
+  printf 'Debian Linux is required.\n' >&2
   exit 1
 fi
 

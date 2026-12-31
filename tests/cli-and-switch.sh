@@ -3,6 +3,8 @@ source "$(dirname -- "$0")/assertions.sh"
 linux=$repo/linux
 ok "$linux" help
 ok env LINUX_CONFIG_OS_OVERRIDE=Darwin "$linux" help
+contains "$out" 'New host setup (Debian, amd64 or arm64)'
+absent "$out" Ubuntu
 contains "$out" rex-install
 contains "$out" 'linux apt [--install-only]'
 contains "$out" 'linux brew list|update|upgrade|install'
@@ -16,7 +18,20 @@ contains "$out" 'sudo kiri host-access "$USER"'
 contains "$out" '~/.config/git/config'
 reject "$linux" invalid
 reject env LINUX_CONFIG_OS_OVERRIDE=Darwin "$linux" switch
-contains "$out" Linux
+contains "$out" 'Debian Linux is required.'
+reject env LINUX_CONFIG_OS_OVERRIDE=Darwin "$repo/scripts/sync-yazi-plugins.sh"
+contains "$out" 'Debian Linux is required.'
+printf 'ID=ubuntu\nVERSION_ID="24.04"\nVERSION_CODENAME=noble\n' >ubuntu
+printf 'ID=centos\nVERSION_CODENAME=x\n' >centos
+for distro in ubuntu centos; do
+  for sub in switch apt brew install stow rex-install; do
+    reject env LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$linux" "$sub"
+    contains "$out" "Debian is required. Detected: $distro"
+  done
+  reject env LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/$distro" "$repo/scripts/sync-yazi-plugins.sh"
+  contains "$out" "Debian is required. Detected: $distro"
+done
+[[ ! -s $log ]] || fail 'Unsupported hosts reached deployment'
 for sub in switch apt brew install stow rex-install; do
   reject env LINUX_CONFIG_EUID_OVERRIDE=0 "$linux" "$sub"
   contains "$out" 'Run as a regular user'
@@ -24,9 +39,7 @@ for sub in switch apt brew install stow rex-install; do
 done
 reject env BUSY=1 "$linux" switch
 contains "$out" 'Could not acquire the user lock'
-printf 'ID=debian\nVERSION_CODENAME=bookworm\n' >debian
-printf 'ID=centos\nVERSION_CODENAME=x\n' >other
-reject env LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/other" "$linux" install
+printf 'ID=debian\nVERSION_ID="12"\nVERSION_CODENAME=bookworm\n' >bookworm
 
 # Confine system writes to the test APT root and never invoke real sudo.
 stub sudo <<'STUB'
@@ -54,7 +67,7 @@ STUB
 stub dpkg <<'STUB'
 #!/bin/bash
 case $1 in
-  --print-architecture) echo amd64 ;;
+  --print-architecture) echo "${DEB_ARCH:-amd64}" ;;
   --audit) printf '%s' "${AUDIT:-}" ;;
   -S) [[ $2 == /usr/bin/rex ]] || exit 1; echo "${OWNER:-rex}: /usr/bin/rex" ;;
   *) exit 1 ;;
@@ -183,6 +196,8 @@ if [[ ${CHANGE:-} == before ]]; then echo '# before' >>"$repo/brewfile"; fi
 STUB
 
 : >"$log"
+reject env DEB_ARCH=i386 "$linux" apt
+contains "$out" 'Unsupported Debian architecture i386. Use amd64 or arm64.'
 for pkg in docker-ce docker.io podman-docker; do
   reject env CONFLICT=$pkg "$linux" apt
   contains "$out" "$pkg"
@@ -215,13 +230,13 @@ absent "$log" 'install --no-remove'
 mkdir -p "$LINUX_CONFIG_APT_ROOT/var/run"
 touch "$LINUX_CONFIG_APT_ROOT/var/run/reboot-required"
 printf 'Test input\n' >"$TMPDIR/non-null-stdin"
-env CHECK_STDIN=1 LINUX_CONFIG_USER_OVERRIDE=ubuntu BARE=1 NOISY_SYSTEMCTL=1 INACTIVE=is-active \
+env CHECK_STDIN=1 LINUX_CONFIG_USER_OVERRIDE=debian BARE=1 NOISY_SYSTEMCTL=1 INACTIVE=is-active \
   "$linux" switch <"$TMPDIR/non-null-stdin" >"$out" 2>&1 || fail 'Full switch run failed'
 contains "$log" 'systemctl --user is-enabled rex.socket'
 contains "$log" 'systemctl --user is-active rex.socket'
 absent "$out" 'systemctl-stdout-'
 absent "$out" 'systemctl-stderr-'
-contains "$out" 'first deployment for cloud default account'
+contains "$out" 'first deployment for cloud default account "debian"'
 contains "$out" 'plugin  abc123'
 contains "$out" './linux rex-install'
 contains "$out" 'Reboot manually'
@@ -261,7 +276,7 @@ contains "$log" 'curl -fsSL --proto =https https://download.runkiri.com/kiri-arc
 : >"$log"
 mv "$bin/brew" "$bin/installer"
 rm "$TMPDIR/base"
-ok env BARE=1 LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/debian" "$linux" install
+ok env BARE=1 LINUX_CONFIG_OS_RELEASE_FILE="$sandbox/bookworm" "$linux" install
 contains "$log" '--no-upgrade ca-certificates curl gnupg'
 contains "$log" 'curl -fsSL --proto =https https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh'
 contains "$log" 'brew bundle install'

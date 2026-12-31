@@ -1,4 +1,4 @@
-# Ubuntu and Debian LTS packages. Use one package name per line, without options, paths, or version expressions.
+# Debian packages. Use one package name per line, without options, paths, or version expressions.
 # Include system prerequisites, stable distribution tools, and Rex and Kiri from their official APT sources.
 # Install missing packages and update with the system. Never remove unlisted APT packages automatically.
 
@@ -14,7 +14,7 @@ locales
 procps
 
 # Administration and deployment tools
-bat # Debian and Ubuntu install the executable as batcat
+bat # Debian installs the executable as batcat
 bind9-dnsutils
 eza
 fastfetch

@@ -11,7 +11,7 @@ linux_arch_name() {
 
 require_linux_host() {
   [[ $(linux_os_name) == Linux ]] || {
-    printf 'Ubuntu / Debian Linux is required.\n' >&2
+    printf 'Debian Linux is required.\n' >&2
     return 1
   }
   case "$(linux_arch_name)" in
@@ -24,7 +24,7 @@ require_linux_host() {
 }
 
 # Validate and read OS release fields. Tests can supply LINUX_CONFIG_OS_RELEASE_FILE.
-load_debian_ubuntu_release() {
+load_debian_release() {
   local os_release=${LINUX_CONFIG_OS_RELEASE_FILE:-/etc/os-release}
   local line key value
   distro_id=''
@@ -54,9 +54,9 @@ load_debian_ubuntu_release() {
     esac
   done < "$os_release"
   case "$distro_id" in
-    ubuntu|debian) ;;
+    debian) ;;
     *)
-      printf 'Ubuntu or Debian LTS is required. Detected: %s\n' "${distro_id:-unknown}" >&2
+      printf 'Debian is required. Detected: %s\n' "${distro_id:-unknown}" >&2
       return 1
       ;;
   esac
@@ -85,7 +85,7 @@ detect_deb_arch() {
   case "$arch" in
     amd64|arm64) printf '%s\n' "$arch" ;;
     *)
-      printf 'Unsupported Debian or Ubuntu architecture %s. Use amd64 or arm64.\n' "${arch:-unknown}" >&2
+      printf 'Unsupported Debian architecture %s. Use amd64 or arm64.\n' "${arch:-unknown}" >&2
       return 1
       ;;
   esac

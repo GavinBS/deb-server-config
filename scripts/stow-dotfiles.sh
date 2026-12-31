@@ -13,7 +13,7 @@ done
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$repo_dir/scripts/lib/platform.sh"
 require_linux_host
-load_debian_ubuntu_release
+load_debian_release
 require_non_root_user
 if [[ $simulate == false && ${LINUX_CONFIG_LOCK_HELD:-} != 1 ]]; then
   acquire_user_lock stow

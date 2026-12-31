@@ -52,7 +52,7 @@ install_brew_packages() {
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   require_linux_host
-  load_debian_ubuntu_release
+  load_debian_release
   require_non_root_user
   if [[ $# == 0 ]]; then
     read_brewfile_names "$brew_manifest"

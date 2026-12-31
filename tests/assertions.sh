@@ -16,7 +16,7 @@ export LINUX_CONFIG_REX_BIN="$bin/rex" LINUX_CONFIG_BREW_BIN="$bin/brew"
 unset SUDO_USER SUDO_UID LINUX_CONFIG_LOCK_HELD CDPATH BASH_ENV
 mkdir -p "$HOME" "$TMPDIR" "$repo" "$bin" "$LINUX_CONFIG_APT_ROOT"
 cp -R "$root/linux" "$root/aptfile" "$root/brewfile" "$root/scripts" "$root/dotfiles" "$repo/"
-printf 'ID=ubuntu\nVERSION_ID="24.04"\nVERSION_CODENAME=noble\n' > "$sandbox/release"
+printf 'ID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n' > "$sandbox/release"
 ln -s release "$LINUX_CONFIG_OS_RELEASE_FILE"
 export PATH="$bin:/usr/bin:/bin:$PATH"
 cd -- "$sandbox"
