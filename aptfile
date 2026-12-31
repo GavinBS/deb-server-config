@@ -14,7 +14,11 @@ locales
 procps
 
 # Administration and deployment tools
+bat # Debian and Ubuntu install the executable as batcat
 bind9-dnsutils
+eza
+fastfetch
+fish
 htop
 jq
 lsof
@@ -24,6 +28,7 @@ stow
 tree
 unzip
 wget
+zoxide
 
 # Official third-party APT sources. The installer writes separate keyrings and DEB822 .sources files.
 rex # Superlogical Rex server and CLI. Two APT pins exclude the distribution Perl rex.

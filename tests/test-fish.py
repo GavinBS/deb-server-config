@@ -90,6 +90,12 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         and test "$loaded_fzf$loaded_zoxide" = yesyes
         and string match -q '*bat -pp sample' (cat sample)
     """)
+    (tools / "bat").unlink()
+    stub("batcat", 'echo "$0 $*"')
+    execute("-i", "-c", load + """
+        string match -q '*batcat sample' (bat sample)
+        and string match -q '*batcat -pp sample' (cat sample)
+    """)
     stub("yazi", 'printf %s "$HOME" >"${2#--cwd-file=}"\necho "${2#--cwd-file=}" >"$HOME/called"\nexit 17')
     y = 'source "$CONFIG/functions/y.fish"; y example; echo $status $PWD'
     assert execute("-c", y) == "17 " + str(home)

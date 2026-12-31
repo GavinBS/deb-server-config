@@ -20,6 +20,9 @@ if status is-interactive
     end
     if command -q bat
         alias cat 'bat -pp'
+    else if command -q batcat
+        alias bat batcat
+        alias cat 'batcat -pp'
     end
     if command -q eza
         alias l eza

@@ -1,9 +1,8 @@
 # Linuxbrew package manifest. Use official sources and keep declarations distinct from aptfile.
-# Use Brew for CLI tools that APT lacks, packages under different command names, and newer versions such as Fish 4+, Neovim for LazyVim, and fzf with --fish.
+# Use Brew for CLI tools that APT lacks, packages under different command names, and newer versions such as Neovim for LazyVim and fzf with --fish.
 # switch removes unlisted formulae and casks at the end.
 
-# Shell, editors, and file management
-brew "fish"
+# Editors, runtimes, and file management
 brew "neovim"
 brew "tree-sitter-cli" # Build Neovim parsers with GCC from build-essential
 brew "node" # Provides Node.js, npm, and npx (used by Mason LSPs such as yamlls, jsonls, and bashls)
@@ -11,17 +10,13 @@ brew "yazi"
 brew "sevenzip" # Provides 7z or 7zz
 brew "bbrew" # Terminal interface for Homebrew package management
 
-# Search, navigation, and administration tools
+# Search and administration tools
 brew "ripgrep" # OpenCode also depends on ripgrep. Manage it through Brew.
-brew "bat"
 brew "fd"
-brew "eza"
 brew "fzf"
-brew "zoxide"
 brew "lazygit"
 brew "btop"
 brew "rclone"
-brew "fastfetch"
 
 # AI command-line tools
 brew "opencode"
